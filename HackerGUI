@@ -1,17 +1,3 @@
--- REMOTEEVENT CREATOR
--- Put this Script in ReplicatedStorage
-
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
--- Create the RemoteEvent if it doesn't exist
-if not ReplicatedStorage:FindFirstChild("HackerEffects") then
-    local remoteEvent = Instance.new("RemoteEvent")
-    remoteEvent.Name = "HackerEffects"
-    remoteEvent.Parent = ReplicatedStorage
-    print("RemoteEvent created: HackerEffects")
-else
-    print("RemoteEvent already exists: HackerEffects")
-end
 -- SERVER SCRIPT
 -- Put in ServerScriptService
 
@@ -624,8 +610,6 @@ remoteEvent.OnServerEvent:Connect(function(player, effect)
         end)
     end
 end)
--- LOCAL SCRIPT
--- Put in StarterPlayerScripts
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
