@@ -1,14 +1,12 @@
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ReplicatedStorage = game:GetService("ReplicatedSt
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local me = Players.LocalPlayer
 
--- Wait for character and PlayerGui
 local playerGui = me:WaitForChild("PlayerGui")
 
--- Create the Hacker GUI (LOCAL ONLY - only YOU see this)
 local hackerGui = Instance.new("ScreenGui")
 hackerGui.Name = "Hacker GUI"
 hackerGui.ResetOnSpawn = false
@@ -757,7 +755,6 @@ makeButton("Unanchor", function()
                 humanoid.JumpPower = 0
                 humanoid:ChangeState(Enum.HumanoidStateType.FallingNoCollision)
                 
-                -- Push everyone DOWN hard
                 rootPart.Velocity = Vector3.new(0, -500, 0)
                 rootPart.AssemblyLinearVelocity = Vector3.new(0, -500, 0)
                 rootPart.CFrame = rootPart.CFrame + Vector3.new(0, -5, 0) -- Move down slightly to break any contact
@@ -782,17 +779,14 @@ makeButton("Unanchor", function()
                             end
                         end
                         
-                        -- Force everyone to keep falling
                         humanoid:ChangeState(Enum.HumanoidStateType.FallingNoCollision)
                         rootPart.Velocity = Vector3.new(0, -500, 0)
                         rootPart.AssemblyLinearVelocity = Vector3.new(0, -500, 0)
                         
-                        -- Teleport everyone down if they somehow get stuck
                         if rootPart.Position.Y > -50 then
                             rootPart.CFrame = rootPart.CFrame + Vector3.new(0, -10, 0)
                         end
                         
-                        -- Also make the humanoid die so they respawn in void
                         humanoid.Health = 0
                     end
                 end
@@ -801,7 +795,6 @@ makeButton("Unanchor", function()
         end
     end)
     
-    -- Step 4: Add explosions for extra chaos (visible to everyone)
     task.spawn(function()
         for i = 1, 50 do
             local explosion = Instance.new("Explosion")
@@ -814,8 +807,6 @@ makeButton("Unanchor", function()
         end
     end)
     
-    -- Step 5: Show hint to everyone (LOOPS EVERY 3 SECONDS)
-    -- Remove any existing hints first
     for _, v in pairs(workspace:GetChildren()) do
         if v:IsA("Hint") then
             v:Destroy()
