@@ -1,5 +1,271 @@
--- SERVER SCRIPT
--- Put in ServerScriptService
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local me = Players.LocalPlayer
+
+local remoteEvent = ReplicatedStorage:WaitForChild("HackerEffects")
+
+local playerGui = me:WaitForChild("PlayerGui")
+
+local hackerGui = Instance.new("ScreenGui")
+hackerGui.Name = "Hacker GUI"
+hackerGui.ResetOnSpawn = false
+hackerGui.Parent = playerGui
+
+local main = Instance.new("Frame", hackerGui)
+main.Size = UDim2.new(0, 350, 0, 640)
+main.Position = UDim2.new(0.3, 0, 0.3, 0)
+main.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+main.BorderColor3 = Color3.fromRGB(0, 0, 0)
+main.BorderSizePixel = 5
+main.Active = true
+main.Draggable = true
+
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+title.Text = "Hacker GUI"
+title.TextColor3 = Color3.fromRGB(0, 255, 0)
+title.TextSize = 25
+title.Font = Enum.Font.SourceSansBold
+
+local holder = Instance.new("Frame", main)
+holder.Size = UDim2.new(1, -20, 1, -80)
+holder.Position = UDim2.new(0, 10, 0, 50)
+holder.BackgroundTransparency = 1
+
+local footer = Instance.new("TextLabel", main)
+footer.Size = UDim2.new(1, 0, 0, 30)
+footer.Position = UDim2.new(0, 0, 1, -30)
+footer.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+footer.Text = "XXXXMade By Corrupted IjeehDBqXXXX"
+footer.TextColor3 = Color3.fromRGB(0, 255, 0)
+footer.TextSize = 14
+footer.Font = Enum.Font.SourceSansBold
+
+local function makeButton(name, func, x, y)
+    local btn = Instance.new("TextButton", holder)
+    btn.Size = UDim2.new(0, 100, 0, 30)
+    btn.Position = UDim2.new(0, x, 0, y)
+    btn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    btn.BorderColor3 = Color3.fromRGB(0, 255, 0)
+    btn.BorderSizePixel = 2
+    btn.TextColor3 = Color3.fromRGB(0, 255, 0)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextSize = 16
+    btn.Text = name
+    btn.MouseButton1Click:Connect(func)
+end
+
+local flying = false
+local flySpeed = 50
+local flyBodyVelocity = nil
+local flyBodyGyro = nil
+
+local function toggleFly()
+    if not me.Character then return end
+    
+    local rootPart = me.Character:FindFirstChild("HumanoidRootPart")
+    local humanoid = me.Character:FindFirstChildOfClass("Humanoid")
+    if not rootPart or not humanoid then return end
+    
+    flying = not flying
+    
+    if flying then
+        for _, part in pairs(me.Character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+        
+        flyBodyVelocity = Instance.new("BodyVelocity")
+        flyBodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        flyBodyVelocity.Velocity = Vector3.new(0, 0, 0)
+        flyBodyVelocity.Parent = rootPart
+        
+        flyBodyGyro = Instance.new("BodyGyro")
+        flyBodyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+        flyBodyGyro.D = 100
+        flyBodyGyro.P = 1000
+        flyBodyGyro.CFrame = rootPart.CFrame
+        flyBodyGyro.Parent = rootPart
+        
+        humanoid.WalkSpeed = 0
+        humanoid.JumpPower = 0
+        
+        task.spawn(function()
+            while flying and me.Character and rootPart.Parent do
+                local camera = workspace.CurrentCamera
+                local moveVector = Vector3.new()
+                
+                if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                    moveVector = moveVector + camera.CFrame.LookVector
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                    moveVector = moveVector - camera.CFrame.LookVector
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                    moveVector = moveVector - camera.CFrame.RightVector
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                    moveVector = moveVector + camera.CFrame.RightVector
+                end
+                
+                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                    moveVector = moveVector + Vector3.new(0, 1, 0)
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                    moveVector = moveVector - Vector3.new(0, 1, 0)
+                end
+                
+                if UserInputService:IsKeyDown(Enum.KeyCode.Q) then
+                    flySpeed = math.max(5, flySpeed - 5)
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.E) then
+                    flySpeed = math.min(200, flySpeed + 5)
+                end
+                
+                if moveVector.Magnitude > 0 then
+                    moveVector = moveVector.Unit * flySpeed
+                end
+                
+                flyBodyVelocity.Velocity = moveVector
+                
+                if flyBodyGyro then
+                    flyBodyGyro.CFrame = camera.CFrame
+                end
+                
+                task.wait(0.05)
+            end
+        end)
+        
+        task.spawn(function()
+            while flying and me.Character do
+                for _, part in pairs(me.Character:GetChildren()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                    end
+                end
+                task.wait(0.1)
+            end
+        end)
+        
+    else
+        if flyBodyVelocity then
+            flyBodyVelocity:Destroy()
+            flyBodyVelocity = nil
+        end
+        if flyBodyGyro then
+            flyBodyGyro:Destroy()
+            flyBodyGyro = nil
+        end
+        
+        for _, part in pairs(me.Character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+        
+        humanoid.WalkSpeed = 16
+        humanoid.JumpPower = 50
+    end
+end
+
+local function addForceField()
+    if me.Character and not me.Character:FindFirstChildOfClass("ForceField") then
+        local forceField = Instance.new("ForceField", me.Character)
+        forceField.Visible = true
+        forceField.SizeOffset = Vector3.new(5, 5, 5)
+    end
+end
+
+makeButton("Message", function()
+    remoteEvent:FireServer("Message")
+end, 240, 160)
+
+makeButton("Decal", function()
+    remoteEvent:FireServer("Decal")
+end, 240, 120)
+
+makeButton("Hint", function()
+    remoteEvent:FireServer("Hint")
+end, 0, 0)
+
+makeButton("Hack", function()
+    remoteEvent:FireServer("Hack")
+end, 120, 0)
+
+makeButton("Glitch", function()
+    remoteEvent:FireServer("Glitch")
+end, 0, 40)
+
+makeButton("Music", function()
+    remoteEvent:FireServer("Music")
+end, 120, 40)
+
+makeButton("SaxGuy", function()
+    remoteEvent:FireServer("SaxGuy")
+end, 240, 40)
+
+makeButton("Firestorm", function()
+    remoteEvent:FireServer("Firestorm")
+end, 0, 80)
+
+makeButton("Shutdown", function()
+    remoteEvent:FireServer("Shutdown")
+end, 120, 80)
+
+makeButton("FF", addForceField, 240, 80)
+
+makeButton("Disco", function()
+    remoteEvent:FireServer("Disco")
+end, 240, 0)
+
+makeButton("Fly", toggleFly, 0, 120)
+
+makeButton("Noob", function()
+    remoteEvent:FireServer("Noob")
+end, 120, 120)
+
+makeButton("Ban All", function()
+    remoteEvent:FireServer("BanAll")
+end, 0, 280)
+
+makeButton("Dark", function()
+    remoteEvent:FireServer("Dark")
+end, 0, 200)
+
+makeButton("Night", function()
+    remoteEvent:FireServer("Night")
+end, 0, 240)
+
+makeButton("Day/Night", function()
+    remoteEvent:FireServer("DayNight")
+end, 120, 240)
+
+makeButton("Skybox", function()
+    remoteEvent:FireServer("Skybox")
+end, 240, 240)
+
+makeButton("Music2", function()
+    remoteEvent:FireServer("Music2")
+end, 0, 320)
+
+makeButton("Music3", function()
+    remoteEvent:FireServer("Music3")
+end, 120, 320)
+
+makeButton("Stop", function()
+    remoteEvent:FireServer("Stop")
+end, 120, 360)
+
+makeButton("Thomas", function()
+    remoteEvent:FireServer("Thomas")
+end, 0, 360)
+
+makeButton("Unanchor", function()
+    remoteEvent:FireServer("Unanchor")
+end, 240, 360)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
@@ -610,274 +876,3 @@ remoteEvent.OnServerEvent:Connect(function(player, effect)
         end)
     end
 end)
-
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
-local me = Players.LocalPlayer
-
-local remoteEvent = ReplicatedStorage:WaitForChild("HackerEffects")
-
-local playerGui = me:WaitForChild("PlayerGui")
-
-local hackerGui = Instance.new("ScreenGui")
-hackerGui.Name = "Hacker GUI"
-hackerGui.ResetOnSpawn = false
-hackerGui.Parent = playerGui
-
-local main = Instance.new("Frame", hackerGui)
-main.Size = UDim2.new(0, 350, 0, 640)
-main.Position = UDim2.new(0.3, 0, 0.3, 0)
-main.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
-main.BorderColor3 = Color3.fromRGB(0, 0, 0)
-main.BorderSizePixel = 5
-main.Active = true
-main.Draggable = true
-
-local title = Instance.new("TextLabel", main)
-title.Size = UDim2.new(1, 0, 0, 40)
-title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-title.Text = "Hacker GUI"
-title.TextColor3 = Color3.fromRGB(0, 255, 0)
-title.TextSize = 25
-title.Font = Enum.Font.SourceSansBold
-
-local holder = Instance.new("Frame", main)
-holder.Size = UDim2.new(1, -20, 1, -80)
-holder.Position = UDim2.new(0, 10, 0, 50)
-holder.BackgroundTransparency = 1
-
-local footer = Instance.new("TextLabel", main)
-footer.Size = UDim2.new(1, 0, 0, 30)
-footer.Position = UDim2.new(0, 0, 1, -30)
-footer.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-footer.Text = "XXXXMade By Corrupted IjeehDBqXXXX"
-footer.TextColor3 = Color3.fromRGB(0, 255, 0)
-footer.TextSize = 14
-footer.Font = Enum.Font.SourceSansBold
-
-local function makeButton(name, func, x, y)
-    local btn = Instance.new("TextButton", holder)
-    btn.Size = UDim2.new(0, 100, 0, 30)
-    btn.Position = UDim2.new(0, x, 0, y)
-    btn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-    btn.BorderColor3 = Color3.fromRGB(0, 255, 0)
-    btn.BorderSizePixel = 2
-    btn.TextColor3 = Color3.fromRGB(0, 255, 0)
-    btn.Font = Enum.Font.SourceSansBold
-    btn.TextSize = 16
-    btn.Text = name
-    btn.MouseButton1Click:Connect(func)
-end
-
-local flying = false
-local flySpeed = 50
-local flyBodyVelocity = nil
-local flyBodyGyro = nil
-
-local function toggleFly()
-    if not me.Character then return end
-    
-    local rootPart = me.Character:FindFirstChild("HumanoidRootPart")
-    local humanoid = me.Character:FindFirstChildOfClass("Humanoid")
-    if not rootPart or not humanoid then return end
-    
-    flying = not flying
-    
-    if flying then
-        for _, part in pairs(me.Character:GetChildren()) do
-            if part:IsA("BasePart") then
-                part.CanCollide = false
-            end
-        end
-        
-        flyBodyVelocity = Instance.new("BodyVelocity")
-        flyBodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
-        flyBodyVelocity.Velocity = Vector3.new(0, 0, 0)
-        flyBodyVelocity.Parent = rootPart
-        
-        flyBodyGyro = Instance.new("BodyGyro")
-        flyBodyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
-        flyBodyGyro.D = 100
-        flyBodyGyro.P = 1000
-        flyBodyGyro.CFrame = rootPart.CFrame
-        flyBodyGyro.Parent = rootPart
-        
-        humanoid.WalkSpeed = 0
-        humanoid.JumpPower = 0
-        
-        task.spawn(function()
-            while flying and me.Character and rootPart.Parent do
-                local camera = workspace.CurrentCamera
-                local moveVector = Vector3.new()
-                
-                if UserInputService:IsKeyDown(Enum.KeyCode.W) then
-                    moveVector = moveVector + camera.CFrame.LookVector
-                end
-                if UserInputService:IsKeyDown(Enum.KeyCode.S) then
-                    moveVector = moveVector - camera.CFrame.LookVector
-                end
-                if UserInputService:IsKeyDown(Enum.KeyCode.A) then
-                    moveVector = moveVector - camera.CFrame.RightVector
-                end
-                if UserInputService:IsKeyDown(Enum.KeyCode.D) then
-                    moveVector = moveVector + camera.CFrame.RightVector
-                end
-                
-                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
-                    moveVector = moveVector + Vector3.new(0, 1, 0)
-                end
-                if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
-                    moveVector = moveVector - Vector3.new(0, 1, 0)
-                end
-                
-                if UserInputService:IsKeyDown(Enum.KeyCode.Q) then
-                    flySpeed = math.max(5, flySpeed - 5)
-                end
-                if UserInputService:IsKeyDown(Enum.KeyCode.E) then
-                    flySpeed = math.min(200, flySpeed + 5)
-                end
-                
-                if moveVector.Magnitude > 0 then
-                    moveVector = moveVector.Unit * flySpeed
-                end
-                
-                flyBodyVelocity.Velocity = moveVector
-                
-                if flyBodyGyro then
-                    flyBodyGyro.CFrame = camera.CFrame
-                end
-                
-                task.wait(0.05)
-            end
-        end)
-        
-        task.spawn(function()
-            while flying and me.Character do
-                for _, part in pairs(me.Character:GetChildren()) do
-                    if part:IsA("BasePart") then
-                        part.CanCollide = false
-                    end
-                end
-                task.wait(0.1)
-            end
-        end)
-        
-    else
-        if flyBodyVelocity then
-            flyBodyVelocity:Destroy()
-            flyBodyVelocity = nil
-        end
-        if flyBodyGyro then
-            flyBodyGyro:Destroy()
-            flyBodyGyro = nil
-        end
-        
-        for _, part in pairs(me.Character:GetChildren()) do
-            if part:IsA("BasePart") then
-                part.CanCollide = true
-            end
-        end
-        
-        humanoid.WalkSpeed = 16
-        humanoid.JumpPower = 50
-    end
-end
-
-local function addForceField()
-    if me.Character and not me.Character:FindFirstChildOfClass("ForceField") then
-        local forceField = Instance.new("ForceField", me.Character)
-        forceField.Visible = true
-        forceField.SizeOffset = Vector3.new(5, 5, 5)
-    end
-end
-
-makeButton("Message", function()
-    remoteEvent:FireServer("Message")
-end, 240, 160)
-
-makeButton("Decal", function()
-    remoteEvent:FireServer("Decal")
-end, 240, 120)
-
-makeButton("Hint", function()
-    remoteEvent:FireServer("Hint")
-end, 0, 0)
-
-makeButton("Hack", function()
-    remoteEvent:FireServer("Hack")
-end, 120, 0)
-
-makeButton("Glitch", function()
-    remoteEvent:FireServer("Glitch")
-end, 0, 40)
-
-makeButton("Music", function()
-    remoteEvent:FireServer("Music")
-end, 120, 40)
-
-makeButton("SaxGuy", function()
-    remoteEvent:FireServer("SaxGuy")
-end, 240, 40)
-
-makeButton("Firestorm", function()
-    remoteEvent:FireServer("Firestorm")
-end, 0, 80)
-
-makeButton("Shutdown", function()
-    remoteEvent:FireServer("Shutdown")
-end, 120, 80)
-
-makeButton("FF", addForceField, 240, 80)
-
-makeButton("Disco", function()
-    remoteEvent:FireServer("Disco")
-end, 240, 0)
-
-makeButton("Fly", toggleFly, 0, 120)
-
-makeButton("Noob", function()
-    remoteEvent:FireServer("Noob")
-end, 120, 120)
-
-makeButton("Ban All", function()
-    remoteEvent:FireServer("BanAll")
-end, 0, 280)
-
-makeButton("Dark", function()
-    remoteEvent:FireServer("Dark")
-end, 0, 200)
-
-makeButton("Night", function()
-    remoteEvent:FireServer("Night")
-end, 0, 240)
-
-makeButton("Day/Night", function()
-    remoteEvent:FireServer("DayNight")
-end, 120, 240)
-
-makeButton("Skybox", function()
-    remoteEvent:FireServer("Skybox")
-end, 240, 240)
-
-makeButton("Music2", function()
-    remoteEvent:FireServer("Music2")
-end, 0, 320)
-
-makeButton("Music3", function()
-    remoteEvent:FireServer("Music3")
-end, 120, 320)
-
-makeButton("Stop", function()
-    remoteEvent:FireServer("Stop")
-end, 120, 360)
-
-makeButton("Thomas", function()
-    remoteEvent:FireServer("Thomas")
-end, 0, 360)
-
-makeButton("Unanchor", function()
-    remoteEvent:FireServer("Unanchor")
-end, 240, 360)
-
-print("FE Hacker GUI Loaded!")
