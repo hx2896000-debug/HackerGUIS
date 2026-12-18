@@ -711,7 +711,6 @@ makeButton("Stop", function()
 end, 120, 360)
 
 makeButton("Thomas", function()
-    -- SKYBOX STAYS - don't remove it!
     task.spawn(function()
         while true do
             Lighting.Brightness = 2
@@ -762,7 +761,6 @@ makeButton("Unanchor", function()
         end
     end
     
-    -- Step 3: Keep pushing everyone down for 30 seconds (longer for deeper maps)
     task.spawn(function()
         local startTime = tick()
         while tick() - startTime < 30 do
@@ -823,5 +821,3 @@ makeButton("Unanchor", function()
         end
     end)
 end, 240, 360)
-
-print("FE Hacker GUI Loaded! Works in ALL Roblox games!")
