@@ -1,9 +1,3 @@
--- FE UNIVERSAL HACKER GUI - SINGLE SCRIPT VERSION
--- WORKS IN ALL ROBLOX GAMES (Natural Disaster, Brookhaven, Baseplate, etc.)
--- ALL EFFECTS VISIBLE/AUDIBLE TO EVERYONE
--- ONLY THE GUI/BUTTONS/PANEL ARE LOCAL (ONLY YOU SEE THEM)
--- Put this ONE script in StarterPlayerScripts as a LocalScript
-
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
