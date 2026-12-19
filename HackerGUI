@@ -1,17 +1,14 @@
-local ReplicatedStorage = game:GetService("ReplicatedSt
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local me = Players.LocalPlayer
-
 local playerGui = me:WaitForChild("PlayerGui")
-
 local hackerGui = Instance.new("ScreenGui")
 hackerGui.Name = "Hacker GUI"
 hackerGui.ResetOnSpawn = false
 hackerGui.Parent = playerGui
-
 local main = Instance.new("Frame", hackerGui)
 main.Size = UDim2.new(0, 350, 0, 640)
 main.Position = UDim2.new(0.3, 0, 0.3, 0)
@@ -20,7 +17,6 @@ main.BorderColor3 = Color3.fromRGB(0, 0, 0)
 main.BorderSizePixel = 5
 main.Active = true
 main.Draggable = true
-
 local title = Instance.new("TextLabel", main)
 title.Size = UDim2.new(1, 0, 0, 40)
 title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
@@ -28,12 +24,10 @@ title.Text = "Hacker GUI"
 title.TextColor3 = Color3.fromRGB(0, 255, 0)
 title.TextSize = 25
 title.Font = Enum.Font.SourceSansBold
-
 local holder = Instance.new("Frame", main)
 holder.Size = UDim2.new(1, -20, 1, -80)
 holder.Position = UDim2.new(0, 10, 0, 50)
 holder.BackgroundTransparency = 1
-
 local footer = Instance.new("TextLabel", main)
 footer.Size = UDim2.new(1, 0, 0, 30)
 footer.Position = UDim2.new(0, 0, 1, -30)
@@ -42,7 +36,6 @@ footer.Text = "XXXXMade By Corrupted IjeehDBqXXXX"
 footer.TextColor3 = Color3.fromRGB(0, 255, 0)
 footer.TextSize = 14
 footer.Font = Enum.Font.SourceSansBold
-
 local function makeButton(name, func, x, y)
     local btn = Instance.new("TextButton", holder)
     btn.Size = UDim2.new(0, 100, 0, 30)
@@ -72,7 +65,6 @@ local function toggleFly()
     flying = not flying
     
     if flying then
-        -- Noclip (visible to everyone - character goes through walls)
         for _, part in pairs(me.Character:GetChildren()) do
             if part:IsA("BasePart") then
                 part.CanCollide = false
@@ -83,17 +75,14 @@ local function toggleFly()
         flyBodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
         flyBodyVelocity.Velocity = Vector3.new(0, 0, 0)
         flyBodyVelocity.Parent = rootPart
-        
         flyBodyGyro = Instance.new("BodyGyro")
         flyBodyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
         flyBodyGyro.D = 100
         flyBodyGyro.P = 1000
         flyBodyGyro.CFrame = rootPart.CFrame
         flyBodyGyro.Parent = rootPart
-        
         humanoid.WalkSpeed = 0
         humanoid.JumpPower = 0
-        
         task.spawn(function()
             while flying and me.Character and rootPart.Parent do
                 local camera = workspace.CurrentCamera
@@ -248,7 +237,6 @@ makeButton("Message", function()
         local blur = Instance.new("BlurEffect", Lighting)
         blur.Name = "HackMessageBlur"
         blur.Size = 10
-        
         task.delay(5, function()
             msgGui:Destroy()
             local existingBlur = Lighting:FindFirstChild("HackMessageBlur")
@@ -257,13 +245,12 @@ makeButton("Message", function()
             end
         end)
     end
-end, 240, 160)
+end, 240, 160,)
 
 makeButton("Decal", function()
     -- Spam decal on ALL parts in the map (all 6 faces)
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            -- Add decal to every face of the part
             local faces = {
                 Enum.NormalId.Front,
                 Enum.NormalId.Back,
@@ -290,7 +277,6 @@ makeButton("Decal", function()
                     decal.Texture = "rbxassetid://5456914992"
                     decal.Face = Enum.NormalId.Front
                     decal.Parent = part
-                    
                     local decal2 = Instance.new("Decal")
                     decal2.Texture = "rbxassetid://5456914992"
                     decal2.Face = Enum.NormalId.Back
@@ -302,7 +288,6 @@ makeButton("Decal", function()
 end, 240, 120)
 
 makeButton("Hint", function()
-    -- Remove any existing hints first
     for _, v in pairs(workspace:GetChildren()) do
         if v:IsA("Hint") then
             v:Destroy()
@@ -311,17 +296,13 @@ makeButton("Hint", function()
     
     task.spawn(function()
         while true do
-            -- Create a hint (visible to EVERYONE)
             local h = Instance.new("Hint", workspace)
             h.Text = "😈The server got hacked by Corrupted IjeehDBq😈"
             
-            -- Wait 3 seconds
             task.wait(3)
             
-            -- Destroy it
             h:Destroy()
             
-            -- Wait 3 seconds before showing again
             task.wait(3)
         end
     end)
@@ -402,18 +383,15 @@ makeButton("Shutdown", function()
         local shutdownGui = Instance.new("ScreenGui", plr:WaitForChild("PlayerGui"))
         shutdownGui.Name = "Disconnect"
         shutdownGui.ResetOnSpawn = false
-        
         local blur = Instance.new("BlurEffect", Lighting)
         blur.Name = "ShutdownBlur"
         blur.Size = 24
-        
         local frame = Instance.new("Frame", shutdownGui)
         frame.Size = UDim2.new(0, 400, 0, 200)
         frame.Position = UDim2.new(0.5, -200, 0.5, -100)
         frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
         frame.BorderSizePixel = 0
         frame.ZIndex = 100
-        
         local title = Instance.new("TextLabel", frame)
         title.Size = UDim2.new(1, 0, 0, 40)
         title.BackgroundTransparency = 1
@@ -422,14 +400,12 @@ makeButton("Shutdown", function()
         title.TextSize = 24
         title.TextColor3 = Color3.new(1, 1, 1)
         title.ZIndex = 101
-        
         local line = Instance.new("Frame", frame)
         line.Size = UDim2.new(1, -20, 0, 1)
         line.Position = UDim2.new(0, 10, 0, 45)
         line.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
         line.BorderSizePixel = 0
         line.ZIndex = 101
-        
         local msg = Instance.new("TextLabel", frame)
         msg.Size = UDim2.new(1, -40, 0, 100)
         msg.Position = UDim2.new(0, 20, 0, 60)
@@ -440,7 +416,6 @@ makeButton("Shutdown", function()
         msg.TextColor3 = Color3.new(1, 1, 1)
         msg.TextWrapped = true
         msg.ZIndex = 101
-        
         local leave = Instance.new("TextButton", frame)
         leave.Size = UDim2.new(0, 120, 0, 35)
         leave.Position = UDim2.new(0, 40, 1, -50)
@@ -456,7 +431,6 @@ makeButton("Shutdown", function()
             plr:Kick("Disconnected")
         end)
         
-        -- Freeze player (visible to everyone)
         if plr.Character then
             local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
             if humanoid then
@@ -519,7 +493,7 @@ makeButton("Noob", function()
                         part.BrickColor = BrickColor.new("Bright yellow")
                     end
                 end
-                -- Add classic noob shirt and pants
+                
                 local shirt = plr.Character:FindFirstChild("Shirt")
                 local pants = plr.Character:FindFirstChild("Pants")
                 if not shirt then
@@ -541,18 +515,15 @@ makeButton("Ban All", function()
             local banGui = Instance.new("ScreenGui", plr:WaitForChild("PlayerGui"))
             banGui.Name = "BanScreen"
             banGui.ResetOnSpawn = false
-            
             local blur = Instance.new("BlurEffect", Lighting)
             blur.Name = "BanBlur"
             blur.Size = 35
-            
             local frame = Instance.new("Frame", banGui)
             frame.Size = UDim2.new(0, 400, 0, 200)
             frame.Position = UDim2.new(0.5, -200, 0.5, -100)
             frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
             frame.BorderSizePixel = 0
             frame.ZIndex = 100
-            
             local title = Instance.new("TextLabel", frame)
             title.Size = UDim2.new(1, 0, 0, 40)
             title.BackgroundTransparency = 1
@@ -561,14 +532,12 @@ makeButton("Ban All", function()
             title.TextSize = 24
             title.TextColor3 = Color3.new(1, 1, 1)
             title.ZIndex = 101
-            
             local line = Instance.new("Frame", frame)
             line.Size = UDim2.new(1, -20, 0, 1)
             line.Position = UDim2.new(0, 10, 0, 45)
             line.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
             line.BorderSizePixel = 0
             line.ZIndex = 101
-            
             local msg = Instance.new("TextLabel", frame)
             msg.Size = UDim2.new(1, -40, 0, 100)
             msg.Position = UDim2.new(0, 20, 0, 60)
@@ -579,7 +548,6 @@ makeButton("Ban All", function()
             msg.TextColor3 = Color3.new(1, 1, 1)
             msg.TextWrapped = true
             msg.ZIndex = 101
-            
             local leave = Instance.new("TextButton", frame)
             leave.Size = UDim2.new(0, 120, 0, 35)
             leave.Position = UDim2.new(0, 40, 1, -50)
@@ -590,7 +558,6 @@ makeButton("Ban All", function()
             leave.TextSize = 18
             leave.TextColor3 = Color3.new(1, 1, 1)
             leave.ZIndex = 101
-            
             leave.MouseButton1Click:Connect(function()
                 plr:Kick("Kicked from Experience")
             end)
@@ -606,7 +573,6 @@ makeButton("Ban All", function()
         end
     end
     
-    -- Kick others after showing screen
     task.wait(3)
     for _, plr in pairs(Players:GetPlayers()) do
         if plr ~= me then
@@ -638,7 +604,6 @@ makeButton("Night", function()
 end, 0, 240)
 
 makeButton("Day/Night", function()
-    -- SKYBOX STAYS - don't remove it!
     task.spawn(function()
         while true do
             for i = 0, 1, 0.01 do
@@ -737,12 +702,13 @@ makeButton("Unanchor", function()
             v.Transparency = 1
         end
     end
-    
+
     for _, plr in pairs(Players:GetPlayers()) do
         if plr.Character then
             local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
             local rootPart = plr.Character:FindFirstChild("HumanoidRootPart")
             if humanoid and rootPart then
+                -- Disable ALL collision on character parts
                 for _, part in pairs(plr.Character:GetChildren()) do
                     if part:IsA("BasePart") then
                         part.CanCollide = false
@@ -753,7 +719,6 @@ makeButton("Unanchor", function()
                 humanoid.WalkSpeed = 0
                 humanoid.JumpPower = 0
                 humanoid:ChangeState(Enum.HumanoidStateType.FallingNoCollision)
-                
                 rootPart.Velocity = Vector3.new(0, -500, 0)
                 rootPart.AssemblyLinearVelocity = Vector3.new(0, -500, 0)
                 rootPart.CFrame = rootPart.CFrame + Vector3.new(0, -5, 0) -- Move down slightly to break any contact
@@ -777,10 +742,12 @@ makeButton("Unanchor", function()
                             end
                         end
                         
+                        -- Force everyone to keep falling
                         humanoid:ChangeState(Enum.HumanoidStateType.FallingNoCollision)
                         rootPart.Velocity = Vector3.new(0, -500, 0)
                         rootPart.AssemblyLinearVelocity = Vector3.new(0, -500, 0)
                         
+                        -- Teleport everyone down if they somehow get stuck
                         if rootPart.Position.Y > -50 then
                             rootPart.CFrame = rootPart.CFrame + Vector3.new(0, -10, 0)
                         end
