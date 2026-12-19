@@ -700,7 +700,6 @@ makeButton("Thomas", function()
 end, 0, 360)
 
 makeButton("Unanchor", function()
-    -- Step 1: Unanchor and make ALL parts non-collidable and transparent
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
             v.Anchored = false
@@ -714,7 +713,6 @@ makeButton("Unanchor", function()
             local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
             local rootPart = plr.Character:FindFirstChild("HumanoidRootPart")
             if humanoid and rootPart then
-                -- Disable ALL collision on character parts
                 for _, part in pairs(plr.Character:GetChildren()) do
                     if part:IsA("BasePart") then
                         part.CanCollide = false
