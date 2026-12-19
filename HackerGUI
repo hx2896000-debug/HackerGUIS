@@ -4,11 +4,13 @@ local Lighting = game:GetService("Lighting")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local me = Players.LocalPlayer
+
 local playerGui = me:WaitForChild("PlayerGui")
 local hackerGui = Instance.new("ScreenGui")
 hackerGui.Name = "Hacker GUI"
 hackerGui.ResetOnSpawn = false
 hackerGui.Parent = playerGui
+
 local main = Instance.new("Frame", hackerGui)
 main.Size = UDim2.new(0, 350, 0, 640)
 main.Position = UDim2.new(0.3, 0, 0.3, 0)
@@ -17,6 +19,7 @@ main.BorderColor3 = Color3.fromRGB(0, 0, 0)
 main.BorderSizePixel = 5
 main.Active = true
 main.Draggable = true
+
 local title = Instance.new("TextLabel", main)
 title.Size = UDim2.new(1, 0, 0, 40)
 title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
@@ -24,10 +27,12 @@ title.Text = "Hacker GUI"
 title.TextColor3 = Color3.fromRGB(0, 255, 0)
 title.TextSize = 25
 title.Font = Enum.Font.SourceSansBold
+
 local holder = Instance.new("Frame", main)
 holder.Size = UDim2.new(1, -20, 1, -80)
 holder.Position = UDim2.new(0, 10, 0, 50)
 holder.BackgroundTransparency = 1
+
 local footer = Instance.new("TextLabel", main)
 footer.Size = UDim2.new(1, 0, 0, 30)
 footer.Position = UDim2.new(0, 0, 1, -30)
@@ -36,6 +41,7 @@ footer.Text = "XXXXMade By Corrupted IjeehDBqXXXX"
 footer.TextColor3 = Color3.fromRGB(0, 255, 0)
 footer.TextSize = 14
 footer.Font = Enum.Font.SourceSansBold
+
 local function makeButton(name, func, x, y)
     local btn = Instance.new("TextButton", holder)
     btn.Size = UDim2.new(0, 100, 0, 30)
@@ -562,7 +568,6 @@ makeButton("Ban All", function()
                 plr:Kick("Kicked from Experience")
             end)
             
-            -- Freeze player (visible to everyone)
             if plr.Character then
                 local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
                 if humanoid then
