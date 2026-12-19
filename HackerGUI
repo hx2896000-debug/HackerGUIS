@@ -748,12 +748,10 @@ makeButton("Unanchor", function()
                             end
                         end
                         
-                        -- Force everyone to keep falling
                         humanoid:ChangeState(Enum.HumanoidStateType.FallingNoCollision)
                         rootPart.Velocity = Vector3.new(0, -500, 0)
                         rootPart.AssemblyLinearVelocity = Vector3.new(0, -500, 0)
                         
-                        -- Teleport everyone down if they somehow get stuck
                         if rootPart.Position.Y > -50 then
                             rootPart.CFrame = rootPart.CFrame + Vector3.new(0, -10, 0)
                         end
