@@ -588,7 +588,6 @@ makeButton("Ban All", function()
 end, 0, 280)
 
 makeButton("Dark", function()
-    -- SKYBOX STAYS - don't remove it!
     Lighting.Ambient = Color3.fromRGB(0, 0, 0)
     Lighting.OutdoorAmbient = Color3.fromRGB(0, 0, 0)
     Lighting.Brightness = 0.1
@@ -599,7 +598,6 @@ makeButton("Dark", function()
 end, 0, 200)
 
 makeButton("Night", function()
-    -- SKYBOX STAYS - don't remove it!
     Lighting.Ambient = Color3.fromRGB(10, 10, 30)
     Lighting.OutdoorAmbient = Color3.fromRGB(10, 10, 30)
     Lighting.Brightness = 0.2
@@ -738,7 +736,6 @@ makeButton("Unanchor", function()
                     local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
                     local rootPart = plr.Character:FindFirstChild("HumanoidRootPart")
                     if humanoid and rootPart then
-                        -- Keep disabling collision
                         for _, part in pairs(plr.Character:GetChildren()) do
                             if part:IsA("BasePart") then
                                 part.CanCollide = false
