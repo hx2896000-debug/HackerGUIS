@@ -3,6 +3,8 @@ local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
 local me = Players.LocalPlayer
 
 local playerGui = me:WaitForChild("PlayerGui")
@@ -13,7 +15,7 @@ hackerGui.ResetOnSpawn = false
 hackerGui.Parent = playerGui
 
 local main = Instance.new("Frame", hackerGui)
-main.Size = UDim2.new(0, 350, 0, 640)
+main.Size = UDim2.new(0, 350, 0, 700)
 main.Position = UDim2.new(0.3, 0, 0.3, 0)
 main.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
 main.BorderColor3 = Color3.fromRGB(0, 0, 0)
@@ -805,3 +807,158 @@ makeButton("Unanchor", function()
         end
     end)
 end, 240, 360)
+
+makeButton("Explosion", function()
+    for i = 1, 100 do
+        local explosion = Instance.new("Explosion")
+        explosion.Position = Vector3.new(math.random(-300, 300), math.random(0, 300), math.random(-300, 300))
+        explosion.BlastRadius = 100
+        explosion.BlastPressure = 1000000
+        explosion.DestroyJointRadiusPercent = 1
+        explosion.Parent = workspace
+        task.wait(0.1)
+    end
+end, 0, 400)
+
+makeButton("Rainbow", function()
+    task.spawn(function()
+        while true do
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+                    v.Color = Color3.fromHSV(tick() % 1, 1, 1)
+                    v.Material = Enum.Material.Neon
+                end
+            end
+            task.wait(0.1)
+        end
+    end)
+end, 120, 400)
+
+makeButton("Lava", function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            v.Material = Enum.Material.CorrodedMetal
+            v.Color = Color3.fromRGB(255, 69, 0)
+            local fire = Instance.new("Fire", v)
+            fire.Size = 5
+            fire.Heat = 10
+        end
+    end
+end, 240, 400)
+
+makeButton("Ice", function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            v.Material = Enum.Material.Ice
+            v.Color = Color3.fromRGB(173, 216, 230)
+        end
+    end
+end, 0, 440)
+
+makeButton("Blood", function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            v.Color = Color3.fromRGB(139, 0, 0)
+            v.Material = Enum.Material.SmoothPlastic
+        end
+    end
+end, 120, 440)
+
+makeButton("Invert", function()
+    Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+    Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+    Lighting.Brightness = 2
+    Lighting.ClockTime = 12
+    Lighting.ColorShift_Top = Color3.fromRGB(255, 0, 255)
+    Lighting.ColorShift_Bottom = Color3.fromRGB(0, 255, 255)
+    Lighting.FogColor = Color3.fromRGB(255, 255, 255)
+end, 240, 440)
+
+makeButton("Neon", function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            v.Material = Enum.Material.Neon
+            v.Color = Color3.fromRGB(0, 255, 255)
+        end
+    end
+end, 0, 480)
+
+makeButton("Wire", function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            v.TopSurface = Enum.SurfaceType.Weld
+            v.BottomSurface = Enum.SurfaceType.Weld
+            v.LeftSurface = Enum.SurfaceType.Weld
+            v.RightSurface = Enum.SurfaceType.Weld
+            v.FrontSurface = Enum.SurfaceType.Weld
+            v.BackSurface = Enum.SurfaceType.Weld
+        end
+    end
+end, 120, 480)
+
+makeButton("Speed", function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.Character then
+            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 100
+                humanoid.JumpPower = 100
+            end
+        end
+    end
+end, 240, 480)
+
+makeButton("Slow", function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.Character then
+            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 1
+                humanoid.JumpPower = 1
+            end
+        end
+    end
+end, 0, 520)
+
+makeButton("Gravity", function()
+    workspace.Gravity = 196.2
+end, 120, 520)
+
+makeButton("NoGravity", function()
+    workspace.Gravity = 0
+end, 240, 520)
+
+makeButton("Kill All", function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= me and plr.Character then
+            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.Health = 0
+            end
+        end
+    end
+end, 0, 560)
+
+makeButton("Freeze", function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= me and plr.Character then
+            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 0
+                humanoid.JumpPower = 0
+            end
+        end
+    end
+end, 120, 560)
+
+makeButton("Unfreeze", function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.Character then
+            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 16
+                humanoid.JumpPower = 50
+            end
+        end
+    end
+end, 240, 560)
