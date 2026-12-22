@@ -1,0 +1,246 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local Workspace = game:GetService("Workspace")
+
+local lp = Players.LocalPlayer
+local charConns = {}
+local afEnabled = true
+local arEnabled = true
+
+local speedLimit = 10
+local radius = 50
+local keepTime = 0.25
+
+local savedCollide = {}
+local prevPosMap = {}
+local dropUntil = {}
+
+local overlap = OverlapParams.new()
+overlap.FilterType = Enum.RaycastFilterType.Exclude
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "AntiFlingIndicator"
+gui.ResetOnSpawn = false
+
+local parentGui = pcall(function() return CoreGui.RobloxGui end) and CoreGui or lp:WaitForChild("PlayerGui")
+gui.Parent = parentGui
+
+local afBtn = Instance.new("TextButton")
+afBtn.Name = "StatusButton"
+afBtn.Size = UDim2.new(0, 140, 0, 28)
+afBtn.Position = UDim2.new(0, 15, 1, -72)
+afBtn.BackgroundTransparency = 1
+afBtn.Text = "Anti-Fling: Enabled"
+afBtn.TextColor3 = Color3.fromRGB(0, 255, 140)
+afBtn.TextSize = 16
+afBtn.Font = Enum.Font.SourceSansBold
+afBtn.TextXAlignment = Enum.TextXAlignment.Left
+afBtn.Parent = gui
+
+local afStroke = Instance.new("UIStroke")
+afStroke.Thickness = 1.5
+afStroke.Color = Color3.fromRGB(0, 0, 0)
+afStroke.Transparency = 0.3
+afStroke.Parent = afBtn
+
+local arBtn = Instance.new("TextButton")
+arBtn.Name = "RingButton"
+arBtn.Size = UDim2.new(0, 140, 0, 28)
+arBtn.Position = UDim2.new(0, 15, 1, -44)
+arBtn.BackgroundTransparency = 1
+arBtn.Text = "Anti-Ring: Enabled"
+arBtn.TextColor3 = Color3.fromRGB(0, 255, 140)
+arBtn.TextSize = 16
+arBtn.Font = Enum.Font.SourceSansBold
+arBtn.TextXAlignment = Enum.TextXAlignment.Left
+arBtn.Parent = gui
+
+local arStroke = Instance.new("UIStroke")
+arStroke.Thickness = 1.5
+arStroke.Color = Color3.fromRGB(0, 0, 0)
+arStroke.Transparency = 0.3
+arStroke.Parent = arBtn
+
+local function resetRingParts()
+	for p, oldVal in pairs(savedCollide) do
+		if p and p.Parent then
+			p.CanCollide = oldVal
+		end
+	end
+	table.clear(savedCollide)
+	table.clear(prevPosMap)
+	table.clear(dropUntil)
+end
+
+local function restoreAllParts()
+	resetRingParts()
+end
+
+local function refreshLabels()
+	if afEnabled then
+		afBtn.Text = "Anti-Fling: Enabled"
+		afBtn.TextColor3 = Color3.fromRGB(0, 255, 140)
+	else
+		afBtn.Text = "Anti-Fling: Disabled"
+		afBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+	end
+
+	if arEnabled then
+		arBtn.Text = "Anti-Ring: Enabled"
+		arBtn.TextColor3 = Color3.fromRGB(0, 255, 140)
+	else
+		arBtn.Text = "Anti-Ring: Disabled"
+		arBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+		resetRingParts()
+	end
+end
+
+local function hookChar(char)
+	local function turnOffPart(obj)
+		if afEnabled and obj:IsA("BasePart") then
+			obj.CanCollide = false
+		end
+	end
+
+	for _, obj in ipairs(char:GetChildren()) do
+		turnOffPart(obj)
+	end
+
+	local addedConn = char.ChildAdded:Connect(turnOffPart)
+
+	local stepConn = RunService.Stepped:Connect(function()
+		if afEnabled and char:IsDescendantOf(Workspace) then
+			for _, obj in ipairs(char:GetChildren()) do
+				if obj:IsA("BasePart") and obj.CanCollide then
+					obj.CanCollide = false
+				end
+			end
+		end
+	end)
+
+	char.Destroying:Connect(function()
+		addedConn:Disconnect()
+		stepConn:Disconnect()
+	end)
+end
+
+local function watchPlayer(plr)
+	if plr == lp then return end
+	local conn = plr.CharacterAdded:Connect(hookChar)
+	if plr.Character then
+		hookChar(plr.Character)
+	end
+	charConns[plr] = conn
+end
+
+local function unwatchPlayer(plr)
+	if charConns[plr] then
+		charConns[plr]:Disconnect()
+		charConns[plr] = nil
+	end
+end
+
+for _, plr in ipairs(Players:GetPlayers()) do
+	watchPlayer(plr)
+end
+
+Players.PlayerAdded:Connect(watchPlayer)
+Players.PlayerRemoving:Connect(unwatchPlayer)
+
+local function checkParts(dt)
+	if not arEnabled then return end
+
+	local char = lp.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+
+	local ignored = {char}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= lp and p.Character then
+			table.insert(ignored, p.Character)
+		end
+	end
+	overlap.FilterDescendantsInstances = ignored
+
+	local hits = Workspace:GetPartBoundsInRadius(root.Position, radius, overlap)
+	local t = os.clock()
+	local activeNow = {}
+	local delta = (dt and dt > 0) and dt or (1 / 60)
+
+	for _, part in ipairs(hits) do
+		if not part.Anchored then
+			activeNow[part] = true
+			local curPos = part.Position
+			local oldPos = prevPosMap[part]
+			prevPosMap[part] = curPos
+
+			local vLin = part.AssemblyLinearVelocity.Magnitude
+			local vAng = part.AssemblyAngularVelocity.Magnitude
+			local vStep = oldPos and ((curPos - oldPos).Magnitude / delta) or 0
+
+			if vLin > speedLimit or vAng > speedLimit or vStep > speedLimit then
+				dropUntil[part] = t + keepTime
+				if savedCollide[part] == nil then
+					savedCollide[part] = part.CanCollide
+				end
+				if part.CanCollide then
+					part.CanCollide = false
+				end
+			elseif dropUntil[part] and t < dropUntil[part] then
+				if part.CanCollide then
+					part.CanCollide = false
+				end
+			end
+		end
+	end
+
+	for part in pairs(prevPosMap) do
+		if not activeNow[part] then
+			prevPosMap[part] = nil
+		end
+	end
+
+	for part, oldVal in pairs(savedCollide) do
+		local endTime = dropUntil[part]
+		if not endTime or t >= endTime then
+			if part and part.Parent then
+				part.CanCollide = oldVal
+			end
+			savedCollide[part] = nil
+			dropUntil[part] = nil
+		end
+	end
+end
+
+RunService.Heartbeat:Connect(function(dt)
+	checkParts(dt)
+end)
+
+RunService.Stepped:Connect(function(_, dt)
+	checkParts(dt)
+end)
+
+afBtn.MouseButton1Click:Connect(function()
+	afEnabled = not afEnabled
+	refreshLabels()
+end)
+
+arBtn.MouseButton1Click:Connect(function()
+	arEnabled = not arEnabled
+	refreshLabels()
+end)
+
+lp.Chatted:Connect(function(msg)
+	msg = msg:lower()
+	if msg == ";af on" or msg == ";antifling on" then
+		afEnabled = true
+	elseif msg == ";af off" or msg == ";antifling off" then
+		afEnabled = false
+	elseif msg == ";ar on" or msg == ";antiring on" then
+		arEnabled = true
+	elseif msg == ";ar off" or msg == ";antiring off" then
+		arEnabled = false
+	end
+	refreshLabels()
+end)
