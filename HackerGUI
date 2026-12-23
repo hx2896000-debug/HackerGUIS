@@ -181,6 +181,196 @@ local function addForceField()
     end
 end
 
+-- Laser Eyes System - Pure Yellow Emissive
+local laserEyesActive = false
+local laserBeams = {}
+local laserParts = {}
+
+local function getHead(character)
+    if character then
+        local head = character:FindFirstChild("Head")
+        if head then
+            return head
+        end
+    end
+    return nil
+end
+
+local function createLaserBeam()
+    local beam = Instance.new("Beam")
+    -- Pure yellow emissive
+    beam.Color = ColorSequence.new(Color3.fromRGB(255, 255, 0))
+    beam.Width0 = 0.5
+    beam.Width1 = 0.5
+    beam.LightEmission = 1
+    beam.LightInfluence = 0
+    beam.Texture = "rbxassetid://4870997672"
+    beam.TextureSpeed = 10
+    beam.TextureLength = 1
+    beam.TextureMode = Enum.TextureMode.Wrap
+    beam.ZOffset = 0
+    beam.Enabled = true
+    return beam
+end
+
+local function createLaserPart()
+    local part = Instance.new("Part")
+    part.Size = Vector3.new(0.2, 0.2, 0.2)
+    part.Transparency = 1
+    part.CanCollide = false
+    part.Anchored = true
+    part.Massless = true
+    part.CastShadow = false
+    part.Parent = workspace
+    return part
+end
+
+local function destroyCharacter(character)
+    if not character then return end
+    
+    -- Destroy all parts of the character
+    for _, part in pairs(character:GetChildren()) do
+        if part:IsA("BasePart") then
+            part:Destroy()
+        elseif part:IsA("Accessory") then
+            part:Destroy()
+        elseif part:IsA("Shirt") or part:IsA("Pants") or part:IsA("ShirtGraphic") then
+            part:Destroy()
+        elseif part:IsA("Tool") then
+            part:Destroy()
+        end
+    end
+    
+    -- Destroy the humanoid and root part
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    
+    if humanoid then
+        humanoid.Health = 0
+        humanoid:Destroy()
+    end
+    
+    if rootPart then
+        rootPart:Destroy()
+    end
+    
+    -- Clear character from player
+    local player = Players:GetPlayerFromCharacter(character)
+    if player then
+        player.Character = nil
+    end
+    
+    character:Destroy()
+end
+
+local function damagePlayer(hit)
+    if not hit then return end
+    local character = hit.Parent
+    if not character then return end
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if not humanoid then return end
+    local player = Players:GetPlayerFromCharacter(character)
+    if player == me then return end
+    if humanoid.Health > 0 then
+        humanoid:TakeDamage(10)
+        
+        -- Check if dead
+        if humanoid.Health <= 0 then
+            task.wait(0.5)
+            if humanoid.Health <= 0 or humanoid.Health == 0 then
+                destroyCharacter(character)
+            end
+        end
+    end
+end
+
+local function updateLaserEyes()
+    if not laserEyesActive then return end
+    if not me.Character then return end
+    
+    local head = getHead(me.Character)
+    if not head then return end
+    
+    local camera = workspace.CurrentCamera
+    local origin = head.CFrame.Position + head.CFrame.LookVector * 0.5
+    local direction = camera.CFrame.LookVector
+    
+    -- Update beams
+    for i = 1, 2 do
+        local beam = laserBeams[i]
+        local part1 = laserParts[i * 2 - 1]
+        local part2 = laserParts[i * 2]
+        
+        if beam and part1 and part2 then
+            local offset = Vector3.new(0.15, 0.1, 0) * (i == 1 and 1 or -1)
+            local startPos = origin + head.CFrame.RightVector * offset.X + head.CFrame.UpVector * offset.Y
+            
+            part1.CFrame = CFrame.new(startPos)
+            part2.CFrame = CFrame.new(startPos + direction * 200)
+            
+            beam.Attachment0 = part1:FindFirstChildOfClass("Attachment") or Instance.new("Attachment", part1)
+            beam.Attachment1 = part2:FindFirstChildOfClass("Attachment") or Instance.new("Attachment", part2)
+        end
+    end
+    
+    -- Raycast for damage
+    local rayParams = RaycastParams.new()
+    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+    rayParams.FilterDescendantsInstances = {me.Character}
+    
+    local raycastResult = workspace:Raycast(origin, direction * 200, rayParams)
+    if raycastResult then
+        damagePlayer(raycastResult.Instance)
+    end
+end
+
+local function toggleLaserEyes()
+    laserEyesActive = not laserEyesActive
+    
+    if laserEyesActive then
+        -- Clear old beams
+        for _, beam in ipairs(laserBeams) do
+            if beam then beam:Destroy() end
+        end
+        for _, part in ipairs(laserParts) do
+            if part then part:Destroy() end
+        end
+        laserBeams = {}
+        laserParts = {}
+        
+        -- Create new beams
+        for i = 1, 2 do
+            local beam = createLaserBeam()
+            beam.Parent = workspace
+            table.insert(laserBeams, beam)
+            
+            local part1 = createLaserPart()
+            local part2 = createLaserPart()
+            table.insert(laserParts, part1)
+            table.insert(laserParts, part2)
+        end
+        
+        -- Start update loop
+        task.spawn(function()
+            while laserEyesActive do
+                updateLaserEyes()
+                task.wait(0.05)
+            end
+        end)
+        
+    else
+        -- Clean up
+        for _, beam in ipairs(laserBeams) do
+            if beam then beam:Destroy() end
+        end
+        for _, part in ipairs(laserParts) do
+            if part then part:Destroy() end
+        end
+        laserBeams = {}
+        laserParts = {}
+    end
+end
+
 makeButton("Message", function()
     for _, plr in pairs(Players:GetPlayers()) do
         local msgGui = Instance.new("ScreenGui", plr:WaitForChild("PlayerGui"))
@@ -808,125 +998,7 @@ makeButton("Unanchor", function()
     end)
 end, 240, 360)
 
-makeButton("Explosion", function()
-    for i = 1, 100 do
-        local explosion = Instance.new("Explosion")
-        explosion.Position = Vector3.new(math.random(-300, 300), math.random(0, 300), math.random(-300, 300))
-        explosion.BlastRadius = 100
-        explosion.BlastPressure = 1000000
-        explosion.DestroyJointRadiusPercent = 1
-        explosion.Parent = workspace
-        task.wait(0.1)
-    end
-end, 0, 400)
-
-makeButton("Rainbow", function()
-    task.spawn(function()
-        while true do
-            for _, v in pairs(workspace:GetDescendants()) do
-                if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-                    v.Color = Color3.fromHSV(tick() % 1, 1, 1)
-                    v.Material = Enum.Material.Neon
-                end
-            end
-            task.wait(0.1)
-        end
-    end)
-end, 120, 400)
-
-makeButton("Lava", function()
-    for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            v.Material = Enum.Material.CorrodedMetal
-            v.Color = Color3.fromRGB(255, 69, 0)
-            local fire = Instance.new("Fire", v)
-            fire.Size = 5
-            fire.Heat = 10
-        end
-    end
-end, 240, 400)
-
-makeButton("Ice", function()
-    for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            v.Material = Enum.Material.Ice
-            v.Color = Color3.fromRGB(173, 216, 230)
-        end
-    end
-end, 0, 440)
-
-makeButton("Blood", function()
-    for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            v.Color = Color3.fromRGB(139, 0, 0)
-            v.Material = Enum.Material.SmoothPlastic
-        end
-    end
-end, 120, 440)
-
-makeButton("Invert", function()
-    Lighting.Ambient = Color3.fromRGB(255, 255, 255)
-    Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
-    Lighting.Brightness = 2
-    Lighting.ClockTime = 12
-    Lighting.ColorShift_Top = Color3.fromRGB(255, 0, 255)
-    Lighting.ColorShift_Bottom = Color3.fromRGB(0, 255, 255)
-    Lighting.FogColor = Color3.fromRGB(255, 255, 255)
-end, 240, 440)
-
-makeButton("Neon", function()
-    for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            v.Material = Enum.Material.Neon
-            v.Color = Color3.fromRGB(0, 255, 255)
-        end
-    end
-end, 0, 480)
-
-makeButton("Wire", function()
-    for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            v.TopSurface = Enum.SurfaceType.Weld
-            v.BottomSurface = Enum.SurfaceType.Weld
-            v.LeftSurface = Enum.SurfaceType.Weld
-            v.RightSurface = Enum.SurfaceType.Weld
-            v.FrontSurface = Enum.SurfaceType.Weld
-            v.BackSurface = Enum.SurfaceType.Weld
-        end
-    end
-end, 120, 480)
-
-makeButton("Speed", function()
-    for _, plr in pairs(Players:GetPlayers()) do
-        if plr.Character then
-            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
-            if humanoid then
-                humanoid.WalkSpeed = 100
-                humanoid.JumpPower = 100
-            end
-        end
-    end
-end, 240, 480)
-
-makeButton("Slow", function()
-    for _, plr in pairs(Players:GetPlayers()) do
-        if plr.Character then
-            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
-            if humanoid then
-                humanoid.WalkSpeed = 1
-                humanoid.JumpPower = 1
-            end
-        end
-    end
-end, 0, 520)
-
-makeButton("Gravity", function()
-    workspace.Gravity = 196.2
-end, 120, 520)
-
-makeButton("NoGravity", function()
-    workspace.Gravity = 0
-end, 240, 520)
+makeButton("Laser Eyes", toggleLaserEyes, 0, 400)
 
 makeButton("Kill All", function()
     for _, plr in pairs(Players:GetPlayers()) do
@@ -934,31 +1006,9 @@ makeButton("Kill All", function()
             local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
             if humanoid then
                 humanoid.Health = 0
+                task.wait(0.5)
+                destroyCharacter(plr.Character)
             end
         end
     end
-end, 0, 560)
-
-makeButton("Freeze", function()
-    for _, plr in pairs(Players:GetPlayers()) do
-        if plr ~= me and plr.Character then
-            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
-            if humanoid then
-                humanoid.WalkSpeed = 0
-                humanoid.JumpPower = 0
-            end
-        end
-    end
-end, 120, 560)
-
-makeButton("Unfreeze", function()
-    for _, plr in pairs(Players:GetPlayers()) do
-        if plr.Character then
-            local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
-            if humanoid then
-                humanoid.WalkSpeed = 16
-                humanoid.JumpPower = 50
-            end
-        end
-    end
-end, 240, 560)
+end, 120, 400)
