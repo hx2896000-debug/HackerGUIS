@@ -9,7 +9,6 @@ local me = Players.LocalPlayer
 
 local playerGui = me:WaitForChild("PlayerGui")
 
--- LOCAL GUI (only visible to you)
 local hackerGui = Instance.new("ScreenGui")
 hackerGui.Name = "Hacker GUI"
 hackerGui.ResetOnSpawn = false
@@ -60,7 +59,6 @@ local function makeButton(name, func, x, y)
     btn.MouseButton1Click:Connect(func)
 end
 
--- FLY SYSTEM (FE - visible to everyone)
 local flying = false
 local flySpeed = 50
 local flyBodyVelocity = nil
@@ -183,7 +181,6 @@ local function addForceField()
     end
 end
 
--- LASER EYES SYSTEM (FE - visible to everyone)
 local laserEyesActive = false
 local laserBeams = {}
 local laserParts = {}
@@ -362,9 +359,7 @@ local function toggleLaserEyes()
     end
 end
 
--- BUTTONS (ALL FE - visible to everyone)
 makeButton("Hint", function()
-    -- FE: Hint visible to everyone
     for _, v in pairs(workspace:GetChildren()) do
         if v:IsA("Hint") then
             v:Destroy()
@@ -386,7 +381,6 @@ makeButton("Hint", function()
 end, 0, 0)
 
 makeButton("Hack", function()
-    -- FE: Visible to everyone
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
             v.BrickColor = BrickColor.new("Really black")
@@ -410,7 +404,6 @@ makeButton("Hack", function()
 end, 120, 0)
 
 makeButton("Disco", function()
-    -- FE: Lighting changes visible to everyone
     Lighting.Ambient = Color3.fromRGB(128, 128, 128)
     Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
     Lighting.Brightness = 1
@@ -440,7 +433,6 @@ makeButton("Disco", function()
 end, 240, 0)
 
 makeButton("Glitch", function()
-    -- FE: Visible to everyone
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
             task.spawn(function()
@@ -455,7 +447,6 @@ makeButton("Glitch", function()
 end, 0, 40)
 
 makeButton("Music", function()
-    -- FE: Sound audible to everyone
     if not workspace:FindFirstChild("Music") then
         local Music = Instance.new("Sound", workspace)
         Music.Name = "Music"
@@ -467,7 +458,6 @@ makeButton("Music", function()
 end, 120, 40)
 
 makeButton("SaxGuy", function()
-    -- FE: Sound audible to everyone
     if not workspace:FindFirstChild("EpicSaxGuy") then
         local music = Instance.new("Sound", workspace)
         music.Name = "EpicSaxGuy"
@@ -479,7 +469,6 @@ makeButton("SaxGuy", function()
 end, 240, 40)
 
 makeButton("Firestorm", function()
-    -- FE: Fire visible to everyone
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
             local f = Instance.new("Fire", v)
@@ -490,7 +479,6 @@ makeButton("Firestorm", function()
 end, 0, 80)
 
 makeButton("Shutdown", function()
-    -- FE: Shows error screen to EVERYONE
     for _, plr in pairs(Players:GetPlayers()) do
         local shutdownGui = Instance.new("ScreenGui", plr:WaitForChild("PlayerGui"))
         shutdownGui.Name = "Disconnect"
@@ -520,7 +508,7 @@ makeButton("Shutdown", function()
         errorIcon.Size = UDim2.new(0, 60, 0, 60)
         errorIcon.Position = UDim2.new(0.5, -30, 0, 20)
         errorIcon.BackgroundTransparency = 1
-        errorIcon.Text = "❌"
+        errorIcon.Text = "❌️"
         errorIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
         errorIcon.TextSize = 50
         errorIcon.Font = Enum.Font.SourceSansBold
@@ -588,7 +576,6 @@ end, 120, 80)
 makeButton("FF", addForceField, 240, 80)
 
 makeButton("Message", function()
-    -- FE: Message visible to everyone
     for _, plr in pairs(Players:GetPlayers()) do
         local msgGui = Instance.new("ScreenGui", plr:WaitForChild("PlayerGui"))
         msgGui.Name = "HackMessage"
@@ -672,7 +659,6 @@ makeButton("Message", function()
 end, 240, 160)
 
 makeButton("Decal", function()
-    -- FE: Decals visible to everyone
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
             local faces = {
@@ -715,7 +701,6 @@ end, 240, 120)
 makeButton("Fly", toggleFly, 0, 120)
 
 makeButton("Noob", function()
-    -- FE: Visible to everyone
     for _, plr in pairs(Players:GetPlayers()) do
         if plr.Character then
             local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
@@ -743,7 +728,6 @@ makeButton("Noob", function()
 end, 120, 120)
 
 makeButton("Ban All", function()
-    -- FE: Shows ban screen to EVERYONE
     for _, plr in pairs(Players:GetPlayers()) do
         if plr ~= me then
             local banGui = Instance.new("ScreenGui", plr:WaitForChild("PlayerGui"))
@@ -843,7 +827,6 @@ makeButton("Ban All", function()
 end, 0, 280)
 
 makeButton("Dark", function()
-    -- FE: Lighting visible to everyone
     Lighting.Ambient = Color3.fromRGB(0, 0, 0)
     Lighting.OutdoorAmbient = Color3.fromRGB(0, 0, 0)
     Lighting.Brightness = 0.1
@@ -854,7 +837,6 @@ makeButton("Dark", function()
 end, 0, 200)
 
 makeButton("Night", function()
-    -- FE: Lighting visible to everyone
     Lighting.Ambient = Color3.fromRGB(10, 10, 30)
     Lighting.OutdoorAmbient = Color3.fromRGB(10, 10, 30)
     Lighting.Brightness = 0.2
@@ -865,7 +847,6 @@ makeButton("Night", function()
 end, 0, 240)
 
 makeButton("Day/Night", function()
-    -- FE: Lighting visible to everyone
     task.spawn(function()
         while true do
             for i = 0, 1, 0.01 do
@@ -888,7 +869,6 @@ makeButton("Day/Night", function()
 end, 120, 240)
 
 makeButton("Skybox", function()
-    -- FE: Skybox visible to everyone
     local sky = Lighting:FindFirstChildOfClass("Sky")
     if not sky then
         sky = Instance.new("Sky", Lighting)
@@ -902,7 +882,6 @@ makeButton("Skybox", function()
 end, 240, 240)
 
 makeButton("Music2", function()
-    -- FE: Sound audible to everyone
     if not workspace:FindFirstChild("Music2") then
         local Music2 = Instance.new("Sound", workspace)
         Music2.Name = "Music2"
@@ -914,7 +893,6 @@ makeButton("Music2", function()
 end, 0, 320)
 
 makeButton("Music3", function()
-    -- FE: Sound audible to everyone
     if not workspace:FindFirstChild("Music3") then
         local Music3 = Instance.new("Sound", workspace)
         Music3.Name = "Music3"
@@ -926,7 +904,6 @@ makeButton("Music3", function()
 end, 120, 320)
 
 makeButton("Stop", function()
-    -- FE: Stops all sounds for everyone
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("Sound") then
             v:Stop()
@@ -942,7 +919,6 @@ makeButton("Stop", function()
 end, 120, 360)
 
 makeButton("Thomas", function()
-    -- FE: Lighting visible to everyone
     task.spawn(function()
         while true do
             Lighting.Brightness = 2
@@ -961,7 +937,6 @@ makeButton("Thomas", function()
 end, 0, 360)
 
 makeButton("Unanchor", function()
-    -- FE: Visible to everyone
     for _, v in pairs(workspace:GetDescendants()) do
         if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
             v.Anchored = false
@@ -1056,7 +1031,6 @@ end, 240, 360)
 makeButton("Laser Eyes", toggleLaserEyes, 0, 400)
 
 makeButton("Kill All", function()
-    -- FE: Kills and destroys everyone's characters
     for _, plr in pairs(Players:GetPlayers()) do
         if plr ~= me and plr.Character then
             local humanoid = plr.Character:FindFirstChildOfClass("Humanoid")
