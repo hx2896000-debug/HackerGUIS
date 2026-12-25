@@ -13,6 +13,8 @@ local hackerGui = Instance.new("ScreenGui")
 hackerGui.Name = "Hacker GUI"
 hackerGui.ResetOnSpawn = false
 hackerGui.Parent = playerGui
+hackerGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+hackerGui.DisplayOrder = 999999
 
 local main = Instance.new("Frame", hackerGui)
 main.Size = UDim2.new(0, 350, 0, 700)
@@ -22,6 +24,7 @@ main.BorderColor3 = Color3.fromRGB(0, 0, 0)
 main.BorderSizePixel = 5
 main.Active = true
 main.Draggable = true
+main.ZIndex = 999999
 
 local title = Instance.new("TextLabel", main)
 title.Size = UDim2.new(1, 0, 0, 40)
@@ -30,11 +33,13 @@ title.Text = "Hacker GUI"
 title.TextColor3 = Color3.fromRGB(0, 255, 0)
 title.TextSize = 25
 title.Font = Enum.Font.SourceSansBold
+title.ZIndex = 999999
 
 local holder = Instance.new("Frame", main)
 holder.Size = UDim2.new(1, -20, 1, -80)
 holder.Position = UDim2.new(0, 10, 0, 50)
 holder.BackgroundTransparency = 1
+holder.ZIndex = 999999
 
 local footer = Instance.new("TextLabel", main)
 footer.Size = UDim2.new(1, 0, 0, 30)
@@ -44,6 +49,7 @@ footer.Text = "XXXXMade By Corrupted IjeehDBqXXXX"
 footer.TextColor3 = Color3.fromRGB(0, 255, 0)
 footer.TextSize = 14
 footer.Font = Enum.Font.SourceSansBold
+footer.ZIndex = 999999
 
 local function makeButton(name, func, x, y)
     local btn = Instance.new("TextButton", holder)
@@ -56,6 +62,7 @@ local function makeButton(name, func, x, y)
     btn.Font = Enum.Font.SourceSansBold
     btn.TextSize = 16
     btn.Text = name
+    btn.ZIndex = 999999
     btn.MouseButton1Click:Connect(func)
 end
 
@@ -359,6 +366,16 @@ local function toggleLaserEyes()
     end
 end
 
+local function getWorkspaceParts()
+    local parts = {}
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
+            table.insert(parts, v)
+        end
+    end
+    return parts
+end
+
 makeButton("Hint", function()
     for _, v in pairs(workspace:GetChildren()) do
         if v:IsA("Hint") then
@@ -381,25 +398,23 @@ makeButton("Hint", function()
 end, 0, 0)
 
 makeButton("Hack", function()
-    for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            v.BrickColor = BrickColor.new("Really black")
-            v.TopSurface = Enum.SurfaceType.Smooth
-            v.BottomSurface = Enum.SurfaceType.Smooth
-            
-            local s = Instance.new("SelectionBox", v)
-            s.Adornee = v
-            s.Color3 = Color3.new(1, 0, 0)
-            
-            local a = Instance.new("PointLight", v)
-            a.Color = Color3.new(1, 0, 0)
-            a.Range = 15
-            a.Brightness = 5
-            
-            local f = Instance.new("Fire", v)
-            f.Size = 19
-            f.Heat = 22
-        end
+    for _, v in pairs(getWorkspaceParts()) do
+        v.BrickColor = BrickColor.new("Really black")
+        v.TopSurface = Enum.SurfaceType.Smooth
+        v.BottomSurface = Enum.SurfaceType.Smooth
+        
+        local s = Instance.new("SelectionBox", v)
+        s.Adornee = v
+        s.Color3 = Color3.new(1, 0, 0)
+        
+        local a = Instance.new("PointLight", v)
+        a.Color = Color3.new(1, 0, 0)
+        a.Range = 15
+        a.Brightness = 5
+        
+        local f = Instance.new("Fire", v)
+        f.Size = 19
+        f.Heat = 22
     end
 end, 120, 0)
 
@@ -433,16 +448,14 @@ makeButton("Disco", function()
 end, 240, 0)
 
 makeButton("Glitch", function()
-    for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            task.spawn(function()
-                while v.Parent do
-                    v.Color = Color3.new(math.random(), math.random(), math.random())
-                    v.Material = Enum.Material.Neon
-                    task.wait(0.1)
-                end
-            end)
-        end
+    for _, v in pairs(getWorkspaceParts()) do
+        task.spawn(function()
+            while v.Parent do
+                v.Color = Color3.new(math.random(), math.random(), math.random())
+                v.Material = Enum.Material.Neon
+                task.wait(0.1)
+            end
+        end)
     end
 end, 0, 40)
 
@@ -469,12 +482,10 @@ makeButton("SaxGuy", function()
 end, 240, 40)
 
 makeButton("Firestorm", function()
-    for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            local f = Instance.new("Fire", v)
-            f.Size = 100
-            f.Heat = 500
-        end
+    for _, v in pairs(getWorkspaceParts()) do
+        local f = Instance.new("Fire", v)
+        f.Size = 100
+        f.Heat = 500
     end
 end, 0, 80)
 
@@ -484,6 +495,7 @@ makeButton("Shutdown", function()
         shutdownGui.Name = "Disconnect"
         shutdownGui.ResetOnSpawn = false
         shutdownGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        shutdownGui.DisplayOrder = 999999
         
         local blur = Instance.new("BlurEffect", Lighting)
         blur.Name = "ShutdownBlur"
@@ -494,7 +506,7 @@ makeButton("Shutdown", function()
         blackOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
         blackOverlay.BackgroundTransparency = 0.5
         blackOverlay.BorderSizePixel = 0
-        blackOverlay.ZIndex = 100
+        blackOverlay.ZIndex = 999999
         
         local frame = Instance.new("Frame", shutdownGui)
         frame.Size = UDim2.new(0, 500, 0, 250)
@@ -502,7 +514,7 @@ makeButton("Shutdown", function()
         frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
         frame.BorderColor3 = Color3.fromRGB(255, 0, 0)
         frame.BorderSizePixel = 3
-        frame.ZIndex = 101
+        frame.ZIndex = 999999
         
         local errorIcon = Instance.new("TextLabel", frame)
         errorIcon.Size = UDim2.new(0, 60, 0, 60)
@@ -512,7 +524,7 @@ makeButton("Shutdown", function()
         errorIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
         errorIcon.TextSize = 50
         errorIcon.Font = Enum.Font.SourceSansBold
-        errorIcon.ZIndex = 102
+        errorIcon.ZIndex = 999999
         
         local title = Instance.new("TextLabel", frame)
         title.Size = UDim2.new(1, 0, 0, 40)
@@ -522,14 +534,14 @@ makeButton("Shutdown", function()
         title.Font = Enum.Font.SourceSansBold
         title.TextSize = 28
         title.TextColor3 = Color3.fromRGB(255, 255, 255)
-        title.ZIndex = 102
+        title.ZIndex = 999999
         
         local line = Instance.new("Frame", frame)
         line.Size = UDim2.new(1, -40, 0, 2)
         line.Position = UDim2.new(0, 20, 0, 135)
         line.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
         line.BorderSizePixel = 0
-        line.ZIndex = 102
+        line.ZIndex = 999999
         
         local msg = Instance.new("TextLabel", frame)
         msg.Size = UDim2.new(1, -40, 0, 60)
@@ -540,7 +552,7 @@ makeButton("Shutdown", function()
         msg.TextSize = 18
         msg.TextColor3 = Color3.fromRGB(255, 255, 255)
         msg.TextWrapped = true
-        msg.ZIndex = 102
+        msg.ZIndex = 999999
         
         local leave = Instance.new("TextButton", frame)
         leave.Size = UDim2.new(0, 120, 0, 35)
@@ -552,7 +564,7 @@ makeButton("Shutdown", function()
         leave.Font = Enum.Font.SourceSansBold
         leave.TextSize = 18
         leave.TextColor3 = Color3.fromRGB(255, 255, 255)
-        leave.ZIndex = 102
+        leave.ZIndex = 999999
         
         leave.MouseButton1Click:Connect(function()
             plr:Kick("Disconnected: Error Code 1001")
@@ -581,13 +593,14 @@ makeButton("Message", function()
         msgGui.Name = "HackMessage"
         msgGui.ResetOnSpawn = false
         msgGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        msgGui.DisplayOrder = 999999
         
         local blackOverlay = Instance.new("Frame", msgGui)
         blackOverlay.Size = UDim2.new(1, 0, 1, 0)
         blackOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
         blackOverlay.BackgroundTransparency = 0.3
         blackOverlay.BorderSizePixel = 0
-        blackOverlay.ZIndex = 100
+        blackOverlay.ZIndex = 999999
         
         local msgFrame = Instance.new("Frame", msgGui)
         msgFrame.Size = UDim2.new(0, 600, 0, 300)
@@ -595,7 +608,7 @@ makeButton("Message", function()
         msgFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
         msgFrame.BorderColor3 = Color3.fromRGB(0, 255, 0)
         msgFrame.BorderSizePixel = 3
-        msgFrame.ZIndex = 101
+        msgFrame.ZIndex = 999999
         
         local msgTitle = Instance.new("TextLabel", msgFrame)
         msgTitle.Size = UDim2.new(1, 0, 0, 60)
@@ -605,7 +618,7 @@ makeButton("Message", function()
         msgTitle.TextColor3 = Color3.fromRGB(255, 0, 0)
         msgTitle.TextSize = 36
         msgTitle.Font = Enum.Font.SourceSansBold
-        msgTitle.ZIndex = 102
+        msgTitle.ZIndex = 999999
         
         local msgText = Instance.new("TextLabel", msgFrame)
         msgText.Size = UDim2.new(1, -40, 0, 100)
@@ -616,7 +629,7 @@ makeButton("Message", function()
         msgText.TextSize = 28
         msgText.Font = Enum.Font.SourceSansBold
         msgText.TextWrapped = true
-        msgText.ZIndex = 102
+        msgText.ZIndex = 999999
         
         local laughText = Instance.new("TextLabel", msgFrame)
         laughText.Size = UDim2.new(1, 0, 0, 60)
@@ -626,7 +639,7 @@ makeButton("Message", function()
         laughText.TextColor3 = Color3.fromRGB(255, 255, 0)
         laughText.TextSize = 24
         laughText.Font = Enum.Font.SourceSansBold
-        laughText.ZIndex = 102
+        laughText.ZIndex = 999999
         
         task.spawn(function()
             local colors = {
@@ -659,23 +672,21 @@ makeButton("Message", function()
 end, 240, 160)
 
 makeButton("Decal", function()
-    for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            local faces = {
-                Enum.NormalId.Front,
-                Enum.NormalId.Back,
-                Enum.NormalId.Left,
-                Enum.NormalId.Right,
-                Enum.NormalId.Top,
-                Enum.NormalId.Bottom
-            }
-            
-            for _, face in ipairs(faces) do
-                local decal = Instance.new("Decal")
-                decal.Texture = "rbxassetid://5456914992"
-                decal.Face = face
-                decal.Parent = v
-            end
+    for _, v in pairs(getWorkspaceParts()) do
+        local faces = {
+            Enum.NormalId.Front,
+            Enum.NormalId.Back,
+            Enum.NormalId.Left,
+            Enum.NormalId.Right,
+            Enum.NormalId.Top,
+            Enum.NormalId.Bottom
+        }
+        
+        for _, face in ipairs(faces) do
+            local decal = Instance.new("Decal")
+            decal.Texture = "rbxassetid://5456914992"
+            decal.Face = face
+            decal.Parent = v
         end
     end
     
@@ -734,6 +745,7 @@ makeButton("Ban All", function()
             banGui.Name = "BanScreen"
             banGui.ResetOnSpawn = false
             banGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+            banGui.DisplayOrder = 999999
             
             local blur = Instance.new("BlurEffect", Lighting)
             blur.Name = "BanBlur"
@@ -744,7 +756,7 @@ makeButton("Ban All", function()
             blackOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
             blackOverlay.BackgroundTransparency = 0.5
             blackOverlay.BorderSizePixel = 0
-            blackOverlay.ZIndex = 100
+            blackOverlay.ZIndex = 999999
             
             local frame = Instance.new("Frame", banGui)
             frame.Size = UDim2.new(0, 500, 0, 250)
@@ -752,7 +764,7 @@ makeButton("Ban All", function()
             frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
             frame.BorderColor3 = Color3.fromRGB(255, 0, 0)
             frame.BorderSizePixel = 3
-            frame.ZIndex = 101
+            frame.ZIndex = 999999
             
             local banIcon = Instance.new("TextLabel", frame)
             banIcon.Size = UDim2.new(0, 60, 0, 60)
@@ -762,7 +774,7 @@ makeButton("Ban All", function()
             banIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
             banIcon.TextSize = 50
             banIcon.Font = Enum.Font.SourceSansBold
-            banIcon.ZIndex = 102
+            banIcon.ZIndex = 999999
             
             local title = Instance.new("TextLabel", frame)
             title.Size = UDim2.new(1, 0, 0, 40)
@@ -772,14 +784,14 @@ makeButton("Ban All", function()
             title.Font = Enum.Font.SourceSansBold
             title.TextSize = 28
             title.TextColor3 = Color3.fromRGB(255, 0, 0)
-            title.ZIndex = 102
+            title.ZIndex = 999999
             
             local line = Instance.new("Frame", frame)
             line.Size = UDim2.new(1, -40, 0, 2)
             line.Position = UDim2.new(0, 20, 0, 135)
             line.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
             line.BorderSizePixel = 0
-            line.ZIndex = 102
+            line.ZIndex = 999999
             
             local msg = Instance.new("TextLabel", frame)
             msg.Size = UDim2.new(1, -40, 0, 60)
@@ -790,7 +802,7 @@ makeButton("Ban All", function()
             msg.TextSize = 18
             msg.TextColor3 = Color3.fromRGB(255, 255, 255)
             msg.TextWrapped = true
-            msg.ZIndex = 102
+            msg.ZIndex = 999999
             
             local leave = Instance.new("TextButton", frame)
             leave.Size = UDim2.new(0, 120, 0, 35)
@@ -802,7 +814,7 @@ makeButton("Ban All", function()
             leave.Font = Enum.Font.SourceSansBold
             leave.TextSize = 18
             leave.TextColor3 = Color3.fromRGB(255, 255, 255)
-            leave.ZIndex = 102
+            leave.ZIndex = 999999
             
             leave.MouseButton1Click:Connect(function()
                 plr:Kick("You have been permanently banned from this experience.")
@@ -937,12 +949,10 @@ makeButton("Thomas", function()
 end, 0, 360)
 
 makeButton("Unanchor", function()
-    for _, v in pairs(workspace:GetDescendants()) do
-        if v:IsA("BasePart") and not v:IsDescendantOf(Players) then
-            v.Anchored = false
-            v.CanCollide = false
-            v.Transparency = 1
-        end
+    for _, v in pairs(getWorkspaceParts()) do
+        v.Anchored = false
+        v.CanCollide = false
+        v.Transparency = 1
     end
     
     for _, plr in pairs(Players:GetPlayers()) do
