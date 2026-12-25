@@ -508,7 +508,7 @@ makeButton("Shutdown", function()
         errorIcon.Size = UDim2.new(0, 60, 0, 60)
         errorIcon.Position = UDim2.new(0.5, -30, 0, 20)
         errorIcon.BackgroundTransparency = 1
-        errorIcon.Text = "❌️"
+        errorIcon.Text = "X"
         errorIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
         errorIcon.TextSize = 50
         errorIcon.Font = Enum.Font.SourceSansBold
@@ -601,7 +601,7 @@ makeButton("Message", function()
         msgTitle.Size = UDim2.new(1, 0, 0, 60)
         msgTitle.Position = UDim2.new(0, 0, 0, 20)
         msgTitle.BackgroundTransparency = 1
-        msgTitle.Text = "⚠️ SERVER HACKED ⚠️"
+        msgTitle.Text = "SERVER HACKED"
         msgTitle.TextColor3 = Color3.fromRGB(255, 0, 0)
         msgTitle.TextSize = 36
         msgTitle.Font = Enum.Font.SourceSansBold
@@ -758,7 +758,7 @@ makeButton("Ban All", function()
             banIcon.Size = UDim2.new(0, 60, 0, 60)
             banIcon.Position = UDim2.new(0.5, -30, 0, 20)
             banIcon.BackgroundTransparency = 1
-            banIcon.Text = "🚫"
+            banIcon.Text = "X"
             banIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
             banIcon.TextSize = 50
             banIcon.Font = Enum.Font.SourceSansBold
@@ -1020,7 +1020,7 @@ makeButton("Unanchor", function()
     task.spawn(function()
         while true do
             local h = Instance.new("Hint", workspace)
-            h.Text = "💀 THE MAP HAS BEEN DESTROYED - EVERYONE IS FALLING! 💀"
+            h.Text = "THE MAP HAS BEEN DESTROYED - EVERYONE IS FALLING!"
             task.wait(3)
             h:Destroy()
             task.wait(3)
