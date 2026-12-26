@@ -496,6 +496,7 @@ makeButton("Shutdown", function()
         shutdownGui.ResetOnSpawn = false
         shutdownGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
         shutdownGui.DisplayOrder = 999999
+        shutdownGui.IgnoreGuiInset = true
         
         local blur = Instance.new("BlurEffect", Lighting)
         blur.Name = "ShutdownBlur"
@@ -504,31 +505,22 @@ makeButton("Shutdown", function()
         local blackOverlay = Instance.new("Frame", shutdownGui)
         blackOverlay.Size = UDim2.new(1, 0, 1, 0)
         blackOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-        blackOverlay.BackgroundTransparency = 0.5
+        blackOverlay.BackgroundTransparency = 0.6
         blackOverlay.BorderSizePixel = 0
         blackOverlay.ZIndex = 999999
+        blackOverlay.Active = true
         
         local frame = Instance.new("Frame", shutdownGui)
-        frame.Size = UDim2.new(0, 500, 0, 250)
-        frame.Position = UDim2.new(0.5, -250, 0.5, -125)
-        frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-        frame.BorderColor3 = Color3.fromRGB(255, 0, 0)
-        frame.BorderSizePixel = 3
+        frame.Size = UDim2.new(0, 480, 0, 200)
+        frame.Position = UDim2.new(0.5, -240, 0.5, -100)
+        frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+        frame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+        frame.BorderSizePixel = 0
         frame.ZIndex = 999999
-        
-        local errorIcon = Instance.new("TextLabel", frame)
-        errorIcon.Size = UDim2.new(0, 60, 0, 60)
-        errorIcon.Position = UDim2.new(0.5, -30, 0, 20)
-        errorIcon.BackgroundTransparency = 1
-        errorIcon.Text = "X"
-        errorIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
-        errorIcon.TextSize = 50
-        errorIcon.Font = Enum.Font.SourceSansBold
-        errorIcon.ZIndex = 999999
         
         local title = Instance.new("TextLabel", frame)
         title.Size = UDim2.new(1, 0, 0, 40)
-        title.Position = UDim2.new(0, 0, 0, 90)
+        title.Position = UDim2.new(0, 0, 0, 20)
         title.BackgroundTransparency = 1
         title.Text = "Disconnected"
         title.Font = Enum.Font.SourceSansBold
@@ -537,34 +529,36 @@ makeButton("Shutdown", function()
         title.ZIndex = 999999
         
         local line = Instance.new("Frame", frame)
-        line.Size = UDim2.new(1, -40, 0, 2)
-        line.Position = UDim2.new(0, 20, 0, 135)
-        line.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        line.Size = UDim2.new(1, -40, 0, 1)
+        line.Position = UDim2.new(0, 20, 0, 65)
+        line.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
         line.BorderSizePixel = 0
         line.ZIndex = 999999
         
         local msg = Instance.new("TextLabel", frame)
-        msg.Size = UDim2.new(1, -40, 0, 60)
-        msg.Position = UDim2.new(0, 20, 0, 145)
+        msg.Size = UDim2.new(1, -40, 0, 50)
+        msg.Position = UDim2.new(0, 20, 0, 75)
         msg.BackgroundTransparency = 1
         msg.Text = "Lost connection to the game server, please reconnect\n(Error Code: 1001)"
         msg.Font = Enum.Font.SourceSans
-        msg.TextSize = 18
-        msg.TextColor3 = Color3.fromRGB(255, 255, 255)
+        msg.TextSize = 16
+        msg.TextColor3 = Color3.fromRGB(180, 180, 180)
         msg.TextWrapped = true
+        msg.TextXAlignment = Enum.TextXAlignment.Center
         msg.ZIndex = 999999
         
         local leave = Instance.new("TextButton", frame)
-        leave.Size = UDim2.new(0, 120, 0, 35)
-        leave.Position = UDim2.new(0.5, -60, 1, -50)
-        leave.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-        leave.BorderColor3 = Color3.fromRGB(255, 0, 0)
-        leave.BorderSizePixel = 2
+        leave.Size = UDim2.new(0, 140, 0, 40)
+        leave.Position = UDim2.new(0.5, -70, 1, -60)
+        leave.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        leave.BorderColor3 = Color3.fromRGB(255, 255, 255)
+        leave.BorderSizePixel = 1
         leave.Text = "Leave"
         leave.Font = Enum.Font.SourceSansBold
         leave.TextSize = 18
         leave.TextColor3 = Color3.fromRGB(255, 255, 255)
         leave.ZIndex = 999999
+        leave.AutoButtonColor = true
         
         leave.MouseButton1Click:Connect(function()
             plr:Kick("Disconnected: Error Code 1001")
@@ -746,78 +740,72 @@ makeButton("Ban All", function()
             banGui.ResetOnSpawn = false
             banGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
             banGui.DisplayOrder = 999999
+            banGui.IgnoreGuiInset = true
             
             local blur = Instance.new("BlurEffect", Lighting)
             blur.Name = "BanBlur"
-            blur.Size = 35
+            blur.Size = 24
             
             local blackOverlay = Instance.new("Frame", banGui)
             blackOverlay.Size = UDim2.new(1, 0, 1, 0)
             blackOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-            blackOverlay.BackgroundTransparency = 0.5
+            blackOverlay.BackgroundTransparency = 0.6
             blackOverlay.BorderSizePixel = 0
             blackOverlay.ZIndex = 999999
+            blackOverlay.Active = true
             
             local frame = Instance.new("Frame", banGui)
-            frame.Size = UDim2.new(0, 500, 0, 250)
-            frame.Position = UDim2.new(0.5, -250, 0.5, -125)
-            frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-            frame.BorderColor3 = Color3.fromRGB(255, 0, 0)
-            frame.BorderSizePixel = 3
+            frame.Size = UDim2.new(0, 480, 0, 200)
+            frame.Position = UDim2.new(0.5, -240, 0.5, -100)
+            frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+            frame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+            frame.BorderSizePixel = 0
             frame.ZIndex = 999999
-            
-            local banIcon = Instance.new("TextLabel", frame)
-            banIcon.Size = UDim2.new(0, 60, 0, 60)
-            banIcon.Position = UDim2.new(0.5, -30, 0, 20)
-            banIcon.BackgroundTransparency = 1
-            banIcon.Text = "X"
-            banIcon.TextColor3 = Color3.fromRGB(255, 0, 0)
-            banIcon.TextSize = 50
-            banIcon.Font = Enum.Font.SourceSansBold
-            banIcon.ZIndex = 999999
             
             local title = Instance.new("TextLabel", frame)
             title.Size = UDim2.new(1, 0, 0, 40)
-            title.Position = UDim2.new(0, 0, 0, 90)
+            title.Position = UDim2.new(0, 0, 0, 20)
             title.BackgroundTransparency = 1
             title.Text = "BANNED"
             title.Font = Enum.Font.SourceSansBold
             title.TextSize = 28
-            title.TextColor3 = Color3.fromRGB(255, 0, 0)
+            title.TextColor3 = Color3.fromRGB(255, 255, 255)
             title.ZIndex = 999999
             
             local line = Instance.new("Frame", frame)
-            line.Size = UDim2.new(1, -40, 0, 2)
-            line.Position = UDim2.new(0, 20, 0, 135)
-            line.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+            line.Size = UDim2.new(1, -40, 0, 1)
+            line.Position = UDim2.new(0, 20, 0, 65)
+            line.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
             line.BorderSizePixel = 0
             line.ZIndex = 999999
             
             local msg = Instance.new("TextLabel", frame)
-            msg.Size = UDim2.new(1, -40, 0, 60)
-            msg.Position = UDim2.new(0, 20, 0, 145)
+            msg.Size = UDim2.new(1, -40, 0, 50)
+            msg.Position = UDim2.new(0, 20, 0, 75)
             msg.BackgroundTransparency = 1
             msg.Text = "You have been permanently banned from this experience.\n(Error Code: 2002)"
             msg.Font = Enum.Font.SourceSans
-            msg.TextSize = 18
-            msg.TextColor3 = Color3.fromRGB(255, 255, 255)
+            msg.TextSize = 16
+            msg.TextColor3 = Color3.fromRGB(180, 180, 180)
             msg.TextWrapped = true
+            msg.TextXAlignment = Enum.TextXAlignment.Center
             msg.ZIndex = 999999
             
             local leave = Instance.new("TextButton", frame)
-            leave.Size = UDim2.new(0, 120, 0, 35)
-            leave.Position = UDim2.new(0.5, -60, 1, -50)
-            leave.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-            leave.BorderColor3 = Color3.fromRGB(255, 0, 0)
-            leave.BorderSizePixel = 2
+            leave.Size = UDim2.new(0, 140, 0, 40)
+            leave.Position = UDim2.new(0.5, -70, 1, -60)
+            leave.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+            leave.BorderColor3 = Color3.fromRGB(255, 255, 255)
+            leave.BorderSizePixel = 1
             leave.Text = "Leave"
             leave.Font = Enum.Font.SourceSansBold
             leave.TextSize = 18
             leave.TextColor3 = Color3.fromRGB(255, 255, 255)
             leave.ZIndex = 999999
+            leave.AutoButtonColor = true
             
             leave.MouseButton1Click:Connect(function()
-                plr:Kick("You have been permanently banned from this experience.")
+                plr:Kick("You have been permanently banned from this experience. (Error Code: 2002)")
             end)
             
             if plr.Character then
